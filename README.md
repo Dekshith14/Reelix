@@ -1,15 +1,19 @@
-# ✂️ ClipCutter
+# REELIX
 
-**Any video or stream → viral 9:16 clips, automatically.** Paste a YouTube, Twitch or Kick link. ClipCutter
-finds the best moments and cuts them to vertical clips with a **hook up front** and **Gen Z word-pop captions**
-(English + Hindi). It also writes the title, post caption and hashtags.
+**Every Moment. A Reel Worth Sharing.**
 
-Free and local: it runs on your own computer. No subscription, no upload limits.
+REELIX transforms long-form videos into engaging short-form clips. Create, edit and repurpose content effortlessly with an intelligent video clipping platform.
 
-### Easiest: download the app
+Paste a YouTube, Twitch, Kick, or local video link. REELIX detects peak moments and cuts them into vertical **9:16** clips with a **hook up front** and **word-by-word captions** (English, Hindi, and Hinglish), plus generated titles, post captions, and hashtags.
 
-**[Download ClipCutter for Mac or Windows](https://github.com/pandeymynk/clipcutter/releases/latest)**, install,
-double-click. Nothing else to set up. First-open security warnings and how to get past them:
+Free and local: runs directly on your machine with no subscription and no upload limits.
+
+> **CLI compatibility note:** For backward compatibility with existing scripts and workflows, the Python package and CLI command remain `clipcutter` (`uv run clipcutter ...`).
+
+### Easiest: download the desktop app
+
+**[Download REELIX for Mac or Windows](https://github.com/pandeymynk/clipcutter/releases/latest)**, install,
+and launch. Nothing else to configure. First-open security warnings and setup notes:
 **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 ### From source (developers)
@@ -20,53 +24,48 @@ bash scripts/setup.sh            # Windows: powershell -ExecutionPolicy Bypass -
 uv run clipcutter serve          # open http://localhost:8787
 ```
 
-Full guide for macOS, Windows and Linux: **[docs/SETUP.md](docs/SETUP.md)** · 📄 [PDF version](docs/ClipCutter-Setup-Guide.pdf)
+Full setup guide for macOS, Windows, and Linux: **[docs/SETUP.md](docs/SETUP.md)** · 📄 [PDF version](docs/ClipCutter-Setup-Guide.pdf)
 
 ---
 
-## What each clip looks like
+## What each reel looks like
 
-| part | what happens |
+| Part | What happens |
 |---|---|
-| **Hook** (first ~2.5 s) | the peak moment, zoomed in, with big hook text ("bhai GTA 6 mein ye bhi hai?? 😳") and a bass boom |
-| **Main** | rewinds to the setup, then plays build-up → payoff |
-| **Captions** | 1–3 words at a time, spoken word highlighted, emoji on reactions. Hindi (Devanagari) supported |
-| **Layout** | automatic: facecam on top + gameplay below when there's a webcam, otherwise gameplay over a blurred background |
-| **Output** | 1080×1920 MP4, loudness normalized for TikTok / Shorts / Reels, plus a `.json` with title, caption and hashtags |
+| **Hook** (first ~2.5 s) | The peak moment, zoomed in, with bold hook text and a bass hit |
+| **Main** | Rewinds to the setup, then plays build-up → payoff |
+| **Captions** | 1–3 words at a time, spoken word highlighted, reaction emoji, English + Hindi (Devanagari) + Hinglish |
+| **Layout** | Automatic: facecam split layout when a webcam is detected, otherwise centered video over a blurred background |
+| **Output** | 1080×1920 MP4, loudness normalized (`-14 LUFS`) for TikTok / Shorts / Reels, plus a `.json` with title, caption, and hashtags |
 
 ## Features
 
-- 🔗 **Any link**: YouTube, Twitch, Kick and ~1000 sites (via yt-dlp), or a local video file
-- ⚡ **Fast**: downloads the video once and uses the platform's own captions when available (no speech-to-text wait)
-- 🎯 **Moment detection**: loudness spikes, chat spam spikes (when a chat log exists), hype words in English and Hindi, fast cuts
-- 📈 **Virality score** (0–99) on every clip
-- 👀 **Creator tracker**: add channels and their new videos get clipped automatically. `discover` finds popular channels for a topic
-- 🖥️ **Web app**: paste a link, watch a live progress bar, and see clips appear as they're made. Copy caption, download
-- 🗣️ **Gen Z style** by default (`genz`), or `hype` / `clean`. Hinglish hooks for Hindi videos
-- 🤖 **Optional AI hooks** with Claude or a free local model (Ollama)
-- 🤝 **Agent-ready**: works with Antigravity, Claude Code, Cursor and others ([AGENTS.md](AGENTS.md))
+- **Any source link:** YouTube, Twitch, Kick, and ~1000 sites via `yt-dlp`, or local video files
+- **Fast pipeline:** Downloads once and uses platform captions when available (no speech-to-text wait)
+- **Multi-signal moment detection:** Loudness spikes, chat bursts, scene cuts, and English/Hindi hype cues
+- **Virality score** (0–99) on every clip
+- **Creator tracker:** Add channels and clip new uploads automatically (`discover` finds popular channels by topic)
+- **Local Studio web app:** Paste a link, monitor live progress, preview, and edit hook/captions/layout in the browser
+- **Caption styles:** `genz` (default), `hype`, or `clean`, with Hinglish hooks for Hindi streams
+- **Optional AI hooks:** Claude, Ollama, or free OpenAI-compatible keys (NVIDIA, Groq, OpenRouter, Gemini)
+- **Agent-ready:** Configured for AI coding agents ([AGENTS.md](AGENTS.md))
 
 ## Website (multi-user, deployable)
 
-A full web app with a landing page, accounts, monthly plans, a moment preview, a built-in editor (hook text, captions, trim,
-layout) and phone install (PWA). Even 24-hour streams work: it reads captions, chat and the "most replayed" graph,
-then downloads only the minute that becomes a clip.
+A full web platform with accounts, monthly plans, text-first moment preview, built-in editor (hook text, captions, trim, layout), and PWA support. Even 24-hour streams analyze in seconds by reading captions, chat, and replay graphs first, downloading only the clip segment.
 
 ```bash
 uv run clipcutter site            # http://localhost:8000
 uv run clipcutter site-worker     # background worker
 ```
-Deploy on a free Oracle Cloud server or Hetzner: [docs/DEPLOY.md](docs/DEPLOY.md) · design: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+Deploy guide: [docs/DEPLOY.md](docs/DEPLOY.md) · Architecture: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
 
-## Live mode: clip while the stream is still live
+## Live mode: clip while the stream is live
 
 ```bash
-uv run clipcutter live https://www.twitch.tv/<channel>          # or a YouTube live link, or kick.com/<channel>
+uv run clipcutter live https://www.twitch.tv/<channel>          # or YouTube live / kick.com/<channel>
 ```
-The stream is recorded in 5-minute chunks (no re-encode) while chat is captured live (Twitch IRC, YouTube live
-chat). Every finished chunk is scored (loudness + smart chat votes: one viewer can't spam a highlight, super
-chats/gifts count more, sudden bursts get a bonus), and only strong moments become clips, about 5 minutes behind
-the stream. On the website: **Create → Live clipping → Start**. Clips show up in My clips as they're made.
+Records live streams in 5-minute chunks without re-encoding while capturing live chat, scoring each segment, and rendering strong moments minutes behind the live feed.
 
 ## Command line
 
@@ -75,22 +74,21 @@ uv run clipcutter run "https://www.youtube.com/watch?v=..." --clips 3
 uv run clipcutter discover "gta 6 live"
 uv run clipcutter add https://www.youtube.com/@channel --keyword gta
 uv run clipcutter track --every 30
-uv run clipcutter doctor          # check your install
+uv run clipcutter doctor          # verify local tools & dependencies
 ```
 
-Settings: copy `config.example.yaml` to `config.yaml`.
+Custom settings: copy `config.example.yaml` to `config.yaml`.
 
 ## How it works
 
-1. **Download** the video and its captions (or chat replay) with yt-dlp.
-2. **Transcript** from the platform's captions, or local speech-to-text (Whisper) when there are none.
-3. **Score** every second (audio, chat, speech, visuals) → pick the top moments → snap them to full sentences.
-4. **Write** the hook, title and caption (templates, or an LLM if configured).
-5. **Render** with ffmpeg: hook segment + main segment + layout + caption overlay + sound + loudness.
+1. **Ingest:** Downloads the video and captions/chat replay with `yt-dlp`.
+2. **Transcript:** Uses platform captions when present, or local Whisper (`faster-whisper` / `mlx-whisper`).
+3. **Score:** Combines audio, chat, speech, and visual signals per second, then snaps clips to sentence boundaries.
+4. **Write:** Generates hooks, titles, captions, and hashtags (built-in templates or configured LLM).
+5. **Render:** Composites hook + main segment + layout + Pillow caption overlays + loudness normalization via `ffmpeg`.
 
-Roadmap and competitor comparison: [PLAN.md](PLAN.md).
+Roadmap and comparison: [PLAN.md](PLAN.md).
 
 ## Responsible use
 
-Only post clips of content you own or have permission to use (for example, a streamer's official clipper
-program). Each tracked creator has a `permission` flag for this.
+Only publish clips of content you own or have permission to clip (such as a streamer's official clipper program). Tracked creators include a `permission` flag for this purpose.

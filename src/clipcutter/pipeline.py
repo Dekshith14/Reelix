@@ -78,7 +78,7 @@ def run(target: str, cfg: dict, chat: str | None = None, out_sub: str = "") -> t
     work_root = Path(cfg["work_dir"])
     log(f"ingest: {target}")
     progress("Getting video info…", 1)
-    ingest.on_download = lambda f: progress(f"Downloading video… {int(f * 100)}%", _span(DL, f))
+    ingest.on_download = lambda f: (_check(), progress(f"Downloading video… {int(f * 100)}%", _span(DL, f)))
     src = ingest.fetch(target, work_root, chat)
     on_source(src.title)
     work = work_root / src.id
@@ -431,6 +431,32 @@ def _save_record(out: Path, rec_path: Path, rec: dict) -> None:
         return
     items = [rec if it.get("file") == rec["file"] else it for it in items]
     idx.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def delete_clip(out: Path, filename: str) -> bool:
+    """Remove a rendered clip (.mp4 + .json) and update index.json."""
+    mp4 = out / filename
+    removed = False
+    for p in (mp4, mp4.with_suffix(".json")):
+        if p.is_file():
+            p.unlink()
+            removed = True
+    idx = out / "index.json"
+    if idx.is_file():
+        try:
+            items = [it for it in json.loads(idx.read_text(encoding="utf-8")) if it.get("file") != filename]
+            if items:
+                idx.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+            else:
+                idx.unlink()
+        except (OSError, ValueError):
+            pass
+    try:
+        if out.is_dir() and not any(out.iterdir()):
+            out.rmdir()
+    except OSError:
+        pass
+    return removed
 
 
 def _spread(tokens: list[str], a: float, b: float) -> list[dict]:

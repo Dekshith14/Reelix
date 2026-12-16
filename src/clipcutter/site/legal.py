@@ -11,10 +11,19 @@ import os
 
 UPDATED = "19 November 2026"
 
+LOGO_SVG = (
+    '<svg width="24" height="24" viewBox="0 0 64 64" fill="none" style="vertical-align:middle;margin-right:8px">'
+    '<rect x="2" y="2" width="60" height="60" rx="14" fill="#19191b" stroke="rgba(237,237,237,0.14)" stroke-width="2"/>'
+    '<rect x="19" y="13" width="26" height="38" rx="4" stroke="#ededed" stroke-width="3"/>'
+    '<path d="M28 25l10 7-10 7V25z" fill="#7c5cff"/>'
+    '<path d="M14 40l36-16" stroke="#7c5cff" stroke-width="2.5" stroke-linecap="round"/>'
+    '</svg>'
+)
+
 
 def _biz() -> dict:
     return {
-        "name": os.environ.get("CLIPCUTTER_BUSINESS_NAME", "ClipCutter"),
+        "name": os.environ.get("CLIPCUTTER_BUSINESS_NAME", "REELIX"),
         "email": os.environ.get("CLIPCUTTER_EMAIL", "support@example.com"),
         "phone": os.environ.get("CLIPCUTTER_PHONE", ""),
         "address": os.environ.get("CLIPCUTTER_ADDRESS", ""),
@@ -25,8 +34,8 @@ def _pages(b: dict) -> dict[str, tuple[str, str]]:
     n, e = html.escape(b["name"]), html.escape(b["email"])
     return {
         "terms": ("Terms of Service", f"""
-<p>These terms apply to the ClipCutter website and app (the "Service") operated by <b>{n}</b>. By creating an account you agree to them.</p>
-<h2>1. The Service</h2><p>ClipCutter finds highlights in videos you link to and turns them into short vertical clips. Finding moments is free.
+<p>These terms apply to the REELIX website and app (the "Service") operated by <b>{n}</b>. By creating an account you agree to them.</p>
+<h2>1. The Service</h2><p>REELIX finds highlights in videos you link to and turns them into short vertical clips. Finding moments is free.
 Making a clip uses one credit from your monthly plan.</p>
 <h2>2. Your account</h2><p>You are responsible for your account and password. One person per account. We may suspend accounts that abuse the
 Service, try to get around limits, or break these terms.</p>
@@ -41,7 +50,7 @@ before the claim.</p>
 <h2>7. Changes and law</h2><p>We may update these terms. We will post the new date on this page. These terms are governed by the laws of India.</p>
 <p>Questions: {e}</p>"""),
         "privacy": ("Privacy Policy", f"""
-<p>This policy explains what <b>{n}</b> collects when you use ClipCutter and why.</p>
+<p>This policy explains what <b>{n}</b> collects when you use REELIX and why.</p>
 <h2>What we collect</h2><ul>
 <li><b>Account:</b> your email address and a securely hashed password (we never see your password).</li>
 <li><b>Usage:</b> the video links you add, the clips you make, and your plan and usage counts.</li>
@@ -61,8 +70,8 @@ won't renew and your account moves to the Free plan.</p>
 <li>Otherwise, payments for a period that has started are not refunded.</li></ul>
 <p>Approved refunds go back to the original payment method within 5–7 working days.</p>"""),
         "shipping": ("Shipping & Delivery Policy", f"""
-<p>ClipCutter is a fully online service. Nothing is shipped physically.</p>
-<p>Your plan is active as soon as the payment succeeds, and the clips you make are delivered in your account (Library → Download), usually
+<p>REELIX is a fully online service. Nothing is shipped physically.</p>
+<p>Your plan is active as soon as the payment succeeds, and the clips you make are delivered in your account (My clips → Download), usually
 within a few minutes. If a paid plan isn't active within 30 minutes of payment, email {e} and we'll fix it the same day.</p>"""),
         "contact": ("Contact Us", f"""
 <p>We're happy to help with your account, plans, payments or anything else.</p>
@@ -81,13 +90,13 @@ def render(page: str) -> str | None:
     title, body = pages[page]
     links = " · ".join(f'<a href="/legal/{k}">{v[0].split(" ")[0] if k != "refunds" else "Refunds"}</a>' for k, v in pages.items())
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · ClipCutter</title><link rel="icon" href="/static/icon.svg">
-<style>:root{{--bg:#08080c;--txt:#e9e9ef;--mut:#9494a6;--acc:#c8ff2e;--line:#22222e}}
-body{{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}}
-main{{max-width:760px;margin:auto;padding:28px 20px 60px}} a{{color:var(--acc)}} h1{{font-size:32px;line-height:1.15;letter-spacing:-.8px;margin:24px 0 6px}}
-h2{{font-size:19px;margin:26px 0 6px}} p,li{{color:#c9c9d4}} .up{{color:var(--mut);font-size:14px}}
-nav{{border-bottom:1px solid var(--line);padding-bottom:14px;font-size:14px}} .logo{{font-weight:900;color:var(--txt);text-decoration:none;margin-right:14px}} .logo b{{color:var(--acc)}}
-footer{{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mut)}}</style></head>
-<body><main><nav><a class="logo" href="/">clip<b>cutter</b></a> {links}</nav>
+<title>{title} · REELIX</title><link rel="icon" href="/static/icon.svg">
+<style>:root{{--bg:#141415;--txt:#ededed;--mut:#a1a1a6;--acc:#9d85ff;--line:rgba(237,237,237,.08)}}
+body{{margin:0;background:var(--bg);color:var(--txt);font:400 15px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}}
+main{{max-width:760px;margin:auto;padding:32px 24px 64px}} a{{color:var(--acc)}} h1{{font-size:32px;font-weight:500;line-height:1.15;letter-spacing:-.02em;margin:24px 0 8px}}
+h2{{font-size:18px;font-weight:500;margin:28px 0 8px}} p,li{{color:var(--mut)}} .up{{color:#85858b;font-size:13px}}
+nav{{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px;font-size:14px}} .logo{{display:inline-flex;align-items:center;font-weight:600;color:var(--txt);text-decoration:none;margin-right:12px}}
+footer{{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:#85858b}}</style></head>
+<body><main><nav><a class="logo" href="/">{LOGO_SVG}REELIX</a> <span>{links}</span></nav>
 <h1>{title}</h1><div class="up">Last updated: {UPDATED}</div>{body}
 <footer>© 2026 {html.escape(_biz()["name"])} · <a href="/legal/contact">Contact</a></footer></main></body></html>"""

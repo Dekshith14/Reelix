@@ -140,7 +140,7 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         return when {
             info?.detailedState == NetworkInfo.DetailedState.BLOCKED ->
-                "Internet is blocked for ClipCutter. Settings → Apps → ClipCutter → allow Wi-Fi and Mobile data " +
+                "Internet is blocked for REELIX. Settings → Apps → REELIX → allow Wi-Fi and Mobile data " +
                 "(Xiaomi/POCO: Restrict data usage), and turn off Data Saver for it."
             cm.activeNetwork == null || info?.isConnected != true -> "No internet connection. Turn on Wi-Fi and try again."
             else -> null
@@ -278,9 +278,9 @@ class MainActivity : Activity() {
     private fun saveToGallery(file: File) = io.execute {
         val ok = try {
             val values = ContentValues().apply {
-                put(MediaStore.Video.Media.DISPLAY_NAME, "ClipCutter_${file.parentFile?.name}_${file.name}")
+                put(MediaStore.Video.Media.DISPLAY_NAME, "REELIX_${file.parentFile?.name}_${file.name}")
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/ClipCutter")
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/REELIX")
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
             val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)!!
@@ -289,7 +289,7 @@ class MainActivity : Activity() {
             contentResolver.update(uri, values, null, null)
             true
         } catch (e: Exception) { false }
-        ui.post { toast(if (ok) "Saved to Movies/ClipCutter" else "Couldn't save the clip") }
+        ui.post { toast(if (ok) "Saved to Movies/REELIX" else "Couldn't save the clip") }
     }
 
     private fun copy(text: String, quiet: Boolean = false) {
@@ -310,7 +310,7 @@ class MainActivity : Activity() {
     private fun about() = io.execute {
         val doc = try { Py.module(this); Py.doctor } catch (e: Exception) { e.toString() }
         ui.post {
-            AlertDialog.Builder(this).setTitle("ClipCutter ${packageManager.getPackageInfo(packageName, 0).versionName}")
+            AlertDialog.Builder(this).setTitle("REELIX ${packageManager.getPackageInfo(packageName, 0).versionName}")
                 .setMessage("Everything runs on this phone: download, moment finding, editing.\n" +
                     "Only clip videos you have the rights to.\n\n$doc")
                 .setPositiveButton("OK", null).show()

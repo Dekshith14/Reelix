@@ -1,6 +1,6 @@
 # Clipping campaigns: how to stay approved
 
-ClipCutter has presets for the campaigns we've joined on Content Rewards (Whop). A preset puts everything the
+REELIX has presets for the campaigns we've joined on Content Rewards (Whop). A preset puts everything the
 brief requires into the clip and the post caption, so you don't have to edit anything by hand.
 
 ```bash

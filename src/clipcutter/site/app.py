@@ -25,7 +25,7 @@ SESSION_DAYS = 30
 COOKIE = "cc_session"
 MAX_MAIN = 56.0   # + ~2.5 s hook = under 59 s: fits Reels, Shorts and TikTok
 
-app = FastAPI(title="ClipCutter", docs_url=None, redoc_url=None)
+app = FastAPI(title="REELIX", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -162,7 +162,7 @@ def sw():
 
 @app.get("/share")
 def share(url: str = "", text: str = ""):
-    """PWA share target: YouTube app → Share → ClipCutter."""
+    """PWA share target: YouTube app → Share → REELIX."""
     link = url or next(iter(re.findall(r"https?://\S+", text)), "")
     return RedirectResponse(f"/#new={link}", status_code=303)
 
@@ -484,7 +484,7 @@ def clip_file(clip_id: int, download: int = 0, user=Depends(current_user)):
     con.close()
     if not r or r["status"] != "done" or not r["path"] or not Path(r["path"]).exists():
         raise HTTPException(404, "Clip not found (clips are kept for 7 days).")
-    name = f"clipcutter_{clip_id}.mp4"
+    name = f"reelix_{clip_id}.mp4"
     return FileResponse(r["path"], media_type="video/mp4",
                         filename=name if download else None,
                         content_disposition_type="attachment" if download else "inline")

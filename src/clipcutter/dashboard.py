@@ -9,25 +9,25 @@ import time
 from pathlib import Path
 
 CSS = """
-:root{--bg:#0b0b10;--card:#15151d;--line:#262633;--txt:#ececf1;--mut:#8b8b9a;--acc:#c8ff2e;--bad:#ff5470;--warn:#ffb020}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:28px 24px 8px;max-width:1280px;margin:auto}h1{margin:0;font-size:28px;letter-spacing:-.5px}h1 span{color:var(--acc)}
-.sub{color:var(--mut)}main{max-width:1280px;margin:auto;padding:8px 24px 60px}
-h2{font-size:16px;margin:28px 0 12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px}
-.stat b{display:block;font-size:24px}.stat small{color:var(--mut)}
-.creators{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.cr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.cr a{color:var(--txt);text-decoration:none;font-weight:600}
-.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
-.ok{color:var(--acc);border-color:var(--acc)}.no{color:var(--warn);border-color:var(--warn)}.err{color:var(--bad);border-color:var(--bad)}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{color:var(--mut);font-weight:500;font-size:12px}td a{color:var(--txt)}
-.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.clip{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block}.clip .b{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.score{font-weight:800;color:var(--acc)}.cap{color:var(--mut);font-size:12px;word-break:break-word}
-button{background:var(--acc);color:#000;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
-.empty{color:var(--mut);padding:20px;border:1px dashed var(--line);border-radius:12px}
+:root{--bg-deep:#0f0f10;--bg:#141415;--card:#19191b;--raised:#232325;--line:rgba(237,237,237,.08);--txt:#ededed;--mut:#a1a1a6;--dim:#85858b;--acc:#7c5cff;--acc-ink:#9d85ff;--ok:#4cc38a;--bad:#e5484d;--warn:#e5a93c;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:32px 24px 16px;max-width:1200px;margin:auto}h1{margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.sub{color:var(--mut)}main{max-width:1200px;margin:auto;padding:8px 24px 64px}
+h2{font-size:15px;font-weight:500;margin:32px 0 12px;color:var(--mut)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:128px}
+.stat b{display:block;font:500 24px/1.1 var(--mono);font-variant-numeric:tabular-nums}.stat small{color:var(--dim);font-size:12px}
+.creators{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:12px}
+.cr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.cr a{color:var(--txt);text-decoration:none;font-weight:500}
+.pill{display:inline-block;font:500 11px/1 var(--mono);padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.ok{color:var(--ok);border-color:rgba(76,195,138,.35)}.no{color:var(--warn);border-color:rgba(229,169,60,.35)}.err{color:var(--bad);border-color:rgba(229,72,77,.35)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}td,th{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px;background:var(--bg-deep)}td a{color:var(--txt)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:16px}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block}.clip .b{padding:12px;display:flex;flex-direction:column;gap:8px}
+.score{font:500 13px/1 var(--mono);color:var(--acc-ink)}.cap{color:var(--mut);font-size:12px;word-break:break-word}
+button{background:var(--raised);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:500;cursor:pointer}
+.empty{color:var(--mut);padding:24px;border:1px dashed var(--line);border-radius:12px;background:var(--bg-deep)}
 @media(max-width:600px){header,main{padding-left:16px;padding-right:16px}td:nth-child(4),th:nth-child(4){display:none}}
 """
 
@@ -113,17 +113,17 @@ def build(cfg: dict, con: sqlite3.Connection, creators: list[dict]) -> Path:
         )
 
     body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ClipCutter Tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>REELIX Tracker</title>
 <style>{CSS}</style></head><body>
-<header><h1>clip<span>cutter</span> tracker</h1><div class="sub">updated {time.strftime('%d %b %Y, %H:%M')}</div>
+<header><h1>REELIX Tracker</h1><div class="sub">Every Moment. A Reel Worth Sharing · updated {time.strftime('%d %b %Y, %H:%M')}</div>
 <div class="stats"><div class="stat"><b>{len(creators)}</b><small>creators</small></div>
 <div class="stat"><b>{n_done}</b><small>videos clipped</small></div><div class="stat"><b>{n_clips}</b><small>clips ready</small></div>
 <div class="stat"><b>{n_queue}</b><small>in queue</small></div><div class="stat"><b>{n_fail}</b><small>failed</small></div></div></header>
 <main>
-<h2>Best clips (highest virality first)</h2>
+<h2>Best clips</h2>
 {'<div class="clips">' + ''.join(clip_html) + '</div>' if clip_html else '<div class="empty">no clips yet: run <code>clipcutter track</code></div>'}
 <h2>Creators</h2><div class="creators">{''.join(cr_html) or '<div class="empty">add one: clipcutter add &lt;channel url&gt;</div>'}</div>
-<h2>Videos</h2><table><tr><th>status</th><th>creator</th><th>video</th><th>length</th><th>clips</th><th>updated</th></tr>{''.join(rows)}</table>
+<h2>Videos</h2><table><tr><th>Status</th><th>Creator</th><th>Video</th><th>Length</th><th>Clips</th><th>Updated</th></tr>{''.join(rows)}</table>
 </main><script>{JS}</script></body></html>"""
     page.write_text(body)
     return page.resolve()

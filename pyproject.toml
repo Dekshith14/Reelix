@@ -1,7 +1,7 @@
 [project]
 name = "clipcutter"
 version = "0.1.0"
-description = "Turn YouTube/Twitch/Kick videos and streams into viral 9:16 clips with hooks and Gen Z captions. Runs locally, free."
+description = "REELIX transforms long-form videos into engaging short-form clips. Create, edit and repurpose content effortlessly."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

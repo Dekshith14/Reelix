@@ -78,7 +78,7 @@ def remove(name_or_url: str) -> bool:
 def _channel_name(url: str) -> str:
     try:
         import yt_dlp
-        with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist", playlistend=1)) as ydl:
+        with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist", playlistend=1, noplaylist=False)) as ydl:
             info = ydl.extract_info(feeds(url)[0], download=False)
         return info.get("channel") or info.get("uploader") or info.get("title") or url
     except Exception:
@@ -102,7 +102,7 @@ def db(cfg: dict) -> sqlite3.Connection:
 
 def _latest(feed: str, n: int) -> list[dict]:
     import yt_dlp
-    with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist", playlistend=n)) as ydl:
+    with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist", playlistend=n, noplaylist=False)) as ydl:
         info = ydl.extract_info(feed, download=False)
     entries = info.get("entries") or ([info] if info.get("id") else [])
     return [e for e in entries if e and e.get("id")][:n]
@@ -217,7 +217,7 @@ def _slug(text: str) -> str:
 def discover(query: str, limit: int = 50) -> list[dict]:
     """Search YouTube and rank the channels that show up by total views."""
     import yt_dlp
-    with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist")) as ydl:
+    with yt_dlp.YoutubeDL(_ydl_opts(extract_flat="in_playlist", noplaylist=False)) as ydl:
         info = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
     chans: dict[str, dict] = {}
     for e in info.get("entries") or []:

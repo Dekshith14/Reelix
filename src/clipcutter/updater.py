@@ -134,6 +134,6 @@ def update(log=print) -> dict:
     for old in root.iterdir():   # keep only the new one
         if old.is_dir() and old.name not in (latest, _active):   # the one in use stays until restart
             shutil.rmtree(old, ignore_errors=True)
-    log(f"yt-dlp {latest} ready; restart ClipCutter to use it")
-    return {"ok": True, "msg": f"Downloader updated {have} → {latest}. Restart ClipCutter to use it.",
+    log(f"yt-dlp {latest} ready; restart REELIX to use it")
+    return {"ok": True, "msg": f"Downloader updated {have} → {latest}. Restart REELIX to use it.",
             "version": latest, "restart": True}

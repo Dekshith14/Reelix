@@ -1,4 +1,4 @@
-# ClipCutter: system design (website)
+# REELIX: system design (website)
 
 Goals, in order:
 1. **Lowest possible cost.** Start at ₹0/month and keep it near zero per clip.
@@ -13,7 +13,7 @@ Goals, in order:
 Normal tools download the whole video, transcribe all of it on a GPU, then cut. For a 24-hour stream that's
 ~40 GB of video and hours of GPU time, so long streams are slow and expensive everywhere.
 
-ClipCutter flips it:
+REELIX flips it:
 
 | Step | What it touches | 24 h stream | Cost |
 |---|---|---|---|

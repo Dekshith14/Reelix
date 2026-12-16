@@ -23,10 +23,10 @@ UPDATE_EVERY = 24 * 3600   # check for a newer yt-dlp once a day
 
 
 def _running_here(port: int) -> bool:
-    """Is a ClipCutter already serving on this port (e.g. the app was opened twice)?"""
+    """Is REELIX already serving on this port (e.g. the app was opened twice)?"""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/app", timeout=2) as r:
-            return json.load(r).get("app") == "clipcutter"
+            return json.load(r).get("app") in ("reelix", "clipcutter")
     except Exception:
         return False
 
@@ -49,7 +49,7 @@ def _log_to_file(home: Path) -> Path:
         path.replace(logs / "clipcutter.old.log")
     f = open(path, "a", buffering=1, encoding="utf-8", errors="replace")
     sys.stdout = sys.stderr = f
-    print(f"\n==== ClipCutter started {time.strftime('%Y-%m-%d %H:%M:%S')} ====", flush=True)
+    print(f"\n==== REELIX started {time.strftime('%Y-%m-%d %H:%M:%S')} ====", flush=True)
     return path
 
 
@@ -97,7 +97,7 @@ def main() -> None:
     srv = server.make_server(port, "127.0.0.1")
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     threading.Thread(target=_auto_update, daemon=True).start()
-    print(f"ClipCutter running at {url}  (data: {home}, yt-dlp {ytdlp})", flush=True)
+    print(f"REELIX running at {url}  (data: {home}, yt-dlp {ytdlp})", flush=True)
     if not os.environ.get("CLIPCUTTER_NO_BROWSER"):
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
 
@@ -109,13 +109,13 @@ def main() -> None:
             time.sleep(3600)
 
     root = tk.Tk()
-    root.title("ClipCutter")
+    root.title("REELIX")
     root.resizable(False, False)
-    bg, fg, accent = "#0e0e12", "#f2f2f5", "#ffe600"
+    bg, fg, accent = "#09090d", "#f5f6fa", "#7c5cff"
     root.configure(bg=bg, padx=22, pady=18)
-    tk.Label(root, text="ClipCutter is running", font=("Helvetica", 17, "bold"), bg=bg, fg=fg).pack(anchor="w")
+    tk.Label(root, text="REELIX is running", font=("Helvetica", 17, "bold"), bg=bg, fg=fg).pack(anchor="w")
     tk.Label(root, text=f"Open {url} in your browser.\nKeep this window open while clips are being made.",
-             justify="left", bg=bg, fg="#a8a8b3").pack(anchor="w", pady=(4, 12))
+             justify="left", bg=bg, fg="#a1a6b8").pack(anchor="w", pady=(4, 12))
 
     status = tk.StringVar(value=f"Downloader (yt-dlp): {ytdlp}")
 
@@ -135,19 +135,19 @@ def main() -> None:
         b = tk.Button(root, text=text, command=cmd, width=26, highlightbackground=bg,
                       font=("Helvetica", 13, "bold" if primary else "normal"))
         if primary and not system.IS_MAC:   # mac buttons ignore colours
-            b.configure(bg=accent, fg="#000")
+            b.configure(bg=accent, fg="#fff")
         b.pack(anchor="w", pady=3)
 
-    btn("Open ClipCutter", lambda: webbrowser.open(url), primary=True)
+    btn("Open REELIX", lambda: webbrowser.open(url), primary=True)
     btn("Show my clips folder", lambda: open_folder(home / "output"))
     btn("Update downloader", do_update)
     if log_path:
         btn("Show log file", lambda: open_folder(log_path.parent))
     btn("Quit", quit_app)
-    tk.Label(root, textvariable=status, bg=bg, fg="#a8a8b3", wraplength=300, justify="left").pack(anchor="w", pady=(10, 0))
+    tk.Label(root, textvariable=status, bg=bg, fg="#a1a6b8", wraplength=300, justify="left").pack(anchor="w", pady=(10, 0))
 
     def on_close():
-        if messagebox.askokcancel("Quit ClipCutter?", "Unfinished jobs carry on next time you open the app."):
+        if messagebox.askokcancel("Quit REELIX?", "Unfinished jobs carry on next time you open the app."):
             quit_app()
     root.protocol("WM_DELETE_WINDOW", on_close)
     if system.IS_MAC:

@@ -1,4 +1,4 @@
-# Deploy the ClipCutter website
+# Deploy the REELIX website
 
 One server runs everything: **Caddy** (free HTTPS), the **website**, and one or more **workers**.
 Design and costs: [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md).

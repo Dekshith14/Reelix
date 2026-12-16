@@ -1,6 +1,6 @@
-# Setup guide
+# REELIX Setup Guide
 
-ClipCutter runs on **macOS, Windows and Linux**. It's fastest on Apple Silicon Macs (M1–M5), because both video
+REELIX runs on **macOS, Windows and Linux**. It's fastest on Apple Silicon Macs (M1–M5), because both video
 and speech-to-text run on the Mac's hardware.
 
 You need four things: **Git**, **uv** (installs Python for you), **ffmpeg** (video), and **Node.js** (YouTube

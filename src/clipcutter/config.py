@@ -52,6 +52,41 @@ def _merge(base: dict, extra: dict) -> dict:
 
 
 AI_FILE = Path("ai-settings.json")   # the web app's "AI key" box (kept out of config.yaml; never commit it)
+COOKIES_FILE = Path("cookies.txt")
+COOKIES_META = Path("cookies-settings.json")
+
+
+def load_cookies() -> dict:
+    meta: dict = {}
+    try:
+        meta = json.loads(COOKIES_META.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    if COOKIES_FILE.is_file():
+        meta["has_file"] = True
+        meta["file"] = str(COOKIES_FILE)
+    return meta
+
+
+def save_cookies(browser: str | None = None, cookies_text: str | None = None) -> dict:
+    """Save (or with both empty, clear) optional yt-dlp authentication cookies."""
+    browser = (browser or "").strip().lower() or None
+    text = (cookies_text or "").strip()
+    if not browser and not text:
+        COOKIES_META.unlink(missing_ok=True)
+        COOKIES_FILE.unlink(missing_ok=True)
+        return {}
+    if text:
+        COOKIES_FILE.write_text(text + "\n", encoding="utf-8")
+        try:
+            COOKIES_FILE.chmod(0o600)
+        except OSError:
+            pass
+    elif browser:
+        COOKIES_FILE.unlink(missing_ok=True)
+    data = {"browser": browser} if browser else {}
+    COOKIES_META.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    return load_cookies()
 
 
 def load_ai() -> dict:

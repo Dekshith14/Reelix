@@ -6,12 +6,12 @@
 
 [Setup]
 AppId={{6C1C7E2A-7D2B-4C3E-9C8F-C11FC077E201}
-AppName=ClipCutter
+AppName=REELIX
 AppVersion={#AppVersion}
-AppPublisher=ClipCutter
+AppPublisher=REELIX
 AppPublisherURL=https://github.com/pandeymynk/clipcutter
 DefaultDirName={localappdata}\Programs\ClipCutter
-DefaultGroupName=ClipCutter
+DefaultGroupName=REELIX
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
@@ -31,11 +31,11 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Source: "..\dist\ClipCutter\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\ClipCutter"; Filename: "{app}\ClipCutter.exe"
-Name: "{autodesktop}\ClipCutter"; Filename: "{app}\ClipCutter.exe"; Tasks: desktopicon
+Name: "{autoprograms}\REELIX"; Filename: "{app}\ClipCutter.exe"
+Name: "{autodesktop}\REELIX"; Filename: "{app}\ClipCutter.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ClipCutter.exe"; Description: "Open ClipCutter now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ClipCutter.exe"; Description: "Open REELIX now"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

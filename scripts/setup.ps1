@@ -1,4 +1,4 @@
-# ClipCutter setup for Windows 10/11. Safe to run again.
+# REELIX setup for Windows 10/11. Safe to run again.
 # Run:  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")

@@ -1,4 +1,4 @@
-# Install ClipCutter (desktop app)
+# Install REELIX (desktop app)
 
 No Python, no ffmpeg, no terminal. Download one file, install, double-click.
 

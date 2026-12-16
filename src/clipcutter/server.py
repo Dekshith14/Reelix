@@ -104,7 +104,7 @@ class Jobs:
                 self._log(job, f"error: {type(e).__name__}: {e}")
                 (Path(self.cfg["work_dir"]) / "errors.log").open("a").write(traceback.format_exc())
                 job["status"] = "failed"
-                job["step"] = f"{type(e).__name__}: {e}"[:200]
+                job["step"] = (str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}")[:280]
             job["finished"] = time.time()
             self.save()
 
@@ -130,8 +130,11 @@ def all_clips(cfg: dict) -> list[dict]:
     for idx in root.glob("**/index.json"):
         try:
             for c in json.loads(idx.read_text()):
-                c["src"] = "/files/" + str((idx.parent / c["file"]).relative_to(root))
-                c["mtime"] = (idx.parent / c["file"]).stat().st_mtime
+                p = idx.parent / c["file"]
+                if not p.is_file():
+                    continue
+                c["src"] = "/files/" + str(p.relative_to(root))
+                c["mtime"] = p.stat().st_mtime
                 clips.append(c)
         except (OSError, ValueError):
             continue
@@ -168,8 +171,8 @@ def make_handler(cfg: dict, jobs: Jobs):
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/api/app":
-                self._json({"app": "clipcutter", "desktop": system.FROZEN, "ytdlp": updater.current_version(),
-                            "data_dir": str(Path.cwd())})
+                self._json({"app": "clipcutter", "brand": "REELIX", "desktop": system.FROZEN,
+                            "ytdlp": updater.current_version(), "data_dir": str(Path.cwd())})
             elif path == "/api/ai":
                 ai = config.load_ai()
                 k = ai.get("api_key", "")
@@ -177,6 +180,9 @@ def make_handler(cfg: dict, jobs: Jobs):
                                          for n, s in writer.AI_SERVICES.items()},
                             "current": {"service": ai.get("service"), "model": ai.get("api_model"),
                                         "key": (k[:4] + "…" + k[-4:]) if len(k) > 12 else ("set" if k else "")}})
+            elif path == "/api/cookies":
+                ck = config.load_cookies()
+                self._json({"browser": ck.get("browser") or "", "has_file": bool(ck.get("has_file"))})
             elif path == "/api/state":
                 self._json({"jobs": jobs.public(), "clips": all_clips(cfg), "creators": tracker.summary(cfg)})
             elif path in ("/api/clips/editor", "/api/clips/frame"):
@@ -220,6 +226,14 @@ def make_handler(cfg: dict, jobs: Jobs):
                         rec = pipeline.edit_clip(mp4.parent, mp4.name, json.loads(json.dumps(cfg)), **{
                             k: data.get(k) for k in ("title", "post_caption", "hook", "captions", "options")})
                     return self._json({"ok": True, "hook": rec["hook"]})
+                if path == "/api/clips/delete":
+                    rel = unquote((data.get("src") or "").removeprefix("/files/"))
+                    mp4 = (out_root / rel).resolve()
+                    if out_root not in mp4.parents or not (mp4.is_file() or mp4.with_suffix(".json").is_file()):
+                        return self._json({"error": "clip not found"}, 404)
+                    with edit_lock:
+                        removed = pipeline.delete_clip(mp4.parent, mp4.name)
+                    return self._json({"ok": removed})
                 if path.startswith("/api/jobs/") and path.endswith("/cancel"):
                     return self._json(jobs.cancel(path.split("/")[3]))
                 if path == "/api/ai":
@@ -249,6 +263,32 @@ def make_handler(cfg: dict, jobs: Jobs):
                     config.apply_ai(cfg)
                     writer._FAILED.discard("openai")
                     return self._json({"ok": True, "msg": msg})
+                if path == "/api/cookies":
+                    browser = (data.get("browser") or "").strip().lower()
+                    text = (data.get("cookies_text") or "").strip()
+                    if not browser and not text:
+                        config.save_cookies(None, None)
+                        return self._json({"ok": True, "msg": "YouTube cookies cleared."})
+                    if text:
+                        lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+                        if not any("\t" in ln for ln in lines):
+                            return self._json({"error": "Paste valid Netscape cookies.txt contents (tab-separated rows)."}, 400)
+                        config.save_cookies(None, text)
+                        return self._json({"ok": True, "msg": f"Saved ✓ Using cookies.txt ({len(lines)} cookies)."})
+                    allowed = ("firefox", "edge", "chrome", "brave", "opera", "vivaldi", "chromium")
+                    if browser not in allowed:
+                        return self._json({"error": "Choose Firefox, Edge, Chrome, or Brave, or load cookies.txt."}, 400)
+                    try:
+                        import yt_dlp
+                        jar = yt_dlp.cookies.extract_cookies_from_browser(browser)
+                        n_yt = sum(1 for c in jar if "youtube" in (c.domain or "").lower() or "google" in (c.domain or "").lower())
+                        if n_yt == 0:
+                            return self._json({"error": f"No YouTube/Google cookies found in {browser.title()}. Sign into youtube.com there first, or load cookies.txt."}, 400)
+                    except Exception as e:  # noqa: BLE001
+                        hint = "Close the browser and retry, use Firefox, or export a cookies.txt file." if browser in ("chrome", "edge", "brave") else str(e)[:140]
+                        return self._json({"error": f"Could not read {browser.title()} cookies: {hint}"}, 400)
+                    config.save_cookies(browser, None)
+                    return self._json({"ok": True, "msg": f"Saved ✓ Using YouTube cookies from {browser.title()} ({n_yt} cookies)."})
                 if path == "/api/update-downloader":
                     return self._json(updater.update())
                 if path == "/api/track":
@@ -308,5 +348,5 @@ def make_server(port: int = 8787, host: str = "127.0.0.1", cfg_path: str | None 
 
 def serve(port: int = 8787, host: str = "127.0.0.1", cfg_path: str | None = None) -> None:
     srv = make_server(port, host, cfg_path)
-    print(f"ClipCutter running at http://localhost:{port}  (ctrl+c to stop)", flush=True)
+    print(f"REELIX running at http://localhost:{port}  (ctrl+c to stop)", flush=True)
     srv.serve_forever()

@@ -1,4 +1,4 @@
-"""ClipCutter: livestream -> viral vertical clips, automatically."""
+"""REELIX (clipcutter CLI): transform long-form videos into engaging short-form clips."""
 from __future__ import annotations
 
 import argparse
@@ -233,7 +233,7 @@ def doctor() -> int:
         if required and not good:
             ok = False
 
-    print(f"ClipCutter doctor  ({sys.platform}, python {sys.version.split()[0]})\n")
+    print(f"REELIX doctor  ({sys.platform}, python {sys.version.split()[0]})\n")
     ff = shutil.which("ffmpeg")
     line(bool(ff), "ffmpeg", ff or "missing: install ffmpeg (see docs/SETUP.md)")
     if ff:
@@ -270,7 +270,7 @@ def doctor() -> int:
         line(True, "your files", str(system.user_data_dir()), False)
     key = bool(os.environ.get("ANTHROPIC_API_KEY"))
     line(key, "AI hooks (optional)", "ANTHROPIC_API_KEY set" if key else "not set: built-in Gen Z hook lines are used", False)
-    start = "Open the ClipCutter app." if system.FROZEN else "Run: uv run clipcutter serve"
+    start = "Open the REELIX app." if system.FROZEN else "Run: uv run clipcutter serve"
     print("\n" + (f"All required parts are installed. {start}" if ok
                   else "Fix the ❌ items above, then run this again."))
     return 0 if ok else 1

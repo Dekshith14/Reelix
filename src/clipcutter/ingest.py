@@ -60,18 +60,51 @@ def _hook(d: dict) -> None:
         on_download(1.0)
 
 
+def _cookie_opts() -> dict:
+    """Honor optional user-provided yt-dlp cookies without bypassing auth controls."""
+    import os
+    from . import config, system
+
+    opts: dict = {}
+    env_file = os.environ.get("REELIX_COOKIES") or os.environ.get("CLIPCUTTER_COOKIES")
+    candidates = [Path(env_file).expanduser()] if env_file else []
+    candidates += [config.COOKIES_FILE, system.user_data_dir() / "cookies.txt"]
+    for p in candidates:
+        if p.is_file():
+            opts["cookiefile"] = str(p)
+            break
+    browser = (os.environ.get("REELIX_COOKIES_BROWSER") or os.environ.get("CLIPCUTTER_COOKIES_BROWSER")
+               or config.load_cookies().get("browser") or "").strip()
+    if browser and "cookiefile" not in opts:
+        opts["cookiesfrombrowser"] = (browser,)
+    return opts
+
+
+def _friendly_dl_error(err: Exception) -> RuntimeError:
+    msg = str(err)
+    if "Sign in to confirm" in msg or "not a bot" in msg or "cookies" in msg.lower():
+        return RuntimeError(
+            "YouTube requested account sign-in for this video. "
+            "Sign in with your browser, export cookies to cookies.txt in the REELIX folder (or set REELIX_COOKIES), "
+            "or try another public video."
+        )
+    return RuntimeError(msg)
+
+
 def _ydl_opts(**extra) -> dict:
     # YouTube needs a JS runtime to solve its download challenge (else HTTP 403); Node works.
     from .system import js_runtimes
-    return {"quiet": True, "no_warnings": True, "noprogress": True, "js_runtimes": js_runtimes(),
+    return {"quiet": True, "no_warnings": True, "noprogress": True, "noplaylist": True,
+            **_cookie_opts(), "js_runtimes": js_runtimes(),
             "progress_hooks": [lambda d: on_download_safe(d)], **extra}
 
 
 def on_download_safe(d: dict) -> None:
     try:
         _hook(d)
-    except Exception:
-        pass
+    except Exception as e:
+        if type(e).__name__ == "Cancelled":
+            raise
 
 
 FULL_VIDEO_MAX = 2 * 3600   # up to 2 h: download the whole video once (fast), like Opus Clip etc.
@@ -86,10 +119,17 @@ def _fetch_audio(url: str, work_dir: Path, chat: str | None) -> Source:
     dl_dir = work_dir / "downloads"
     dl_dir.mkdir(parents=True, exist_ok=True)
     with yt_dlp.YoutubeDL(_ydl_opts()) as ydl:  # cheap metadata look (no format resolving)
-        meta = ydl.extract_info(url, download=False, process=False)
+        try:
+            meta = ydl.extract_info(url, download=False, process=False)
+        except yt_dlp.utils.DownloadError as e:
+            raise _friendly_dl_error(e) from e
+    if meta.get("_type") == "playlist":
+        raise RuntimeError("That looks like a playlist link — open a specific video and paste its URL.")
     if meta.get("is_live") or meta.get("live_status") in ("is_live", "is_upcoming"):
         raise RuntimeError("this stream is still live; it will be clipped once the VOD is up")
-    full = (meta.get("duration") or 0) <= FULL_VIDEO_MAX
+    vid = meta.get("id")
+    cached_video = next((p for p in dl_dir.glob(f"*_{vid}.video.*") if p.suffix in MEDIA_EXT and p.stat().st_size > 0), None) if vid else None
+    full = True if cached_video else (meta.get("duration") or 0) <= FULL_VIDEO_MAX
     opts = _ydl_opts(
         format=VIDEO_FORMAT if full else "bestaudio[ext=m4a]/bestaudio/worstvideo*+bestaudio/best",
         merge_output_format="mp4" if full else None,
@@ -103,21 +143,34 @@ def _fetch_audio(url: str, work_dir: Path, chat: str | None) -> Source:
         concurrent_fragment_downloads=8,
     )
     # one YoutubeDL instance resolves AND downloads: YouTube 403s URLs resolved by another instance
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=False)
-        media = Path(ydl.prepare_filename(info))
-        if full:
-            media = media.with_suffix(".mp4")
-        have_subs = any(media.parent.glob(media.with_suffix("").name + ".*.json3"))
-        if not media.exists() or not have_subs:
-            ydl.params["skip_download"] = media.exists()  # video cached: only fetch captions/chat
-            ydl.process_ie_result(info, download=True)
-    if not media.exists():  # extension changed after post-processing
-        media = next(p for p in dl_dir.glob(media.stem + ".*") if p.suffix in MEDIA_EXT)
+    info: dict = {}
+    media: Path | None = None
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            if info.get("_type") == "playlist":
+                entries = [e for e in (info.get("entries") or []) if e]
+                if not entries:
+                    raise RuntimeError("That playlist has no playable video.")
+                info = entries[0]
+            media = Path(ydl.prepare_filename(info))
+            if full:
+                media = media.with_suffix(".mp4")
+            have_subs = any(media.parent.glob(media.with_suffix("").name + ".*.json3"))
+            if not media.exists() or not have_subs:
+                ydl.params["skip_download"] = media.exists()  # video cached: only fetch captions/chat
+                ydl.process_ie_result(info, download=True)
+    except yt_dlp.utils.DownloadError as e:
+        if cached_video and cached_video.exists():
+            media = cached_video
+        else:
+            raise _friendly_dl_error(e) from e
+    if not media or not media.exists():  # extension changed after post-processing
+        media = cached_video or next(p for p in dl_dir.glob((media.stem if media else f"*_{vid}") + ".*") if p.suffix in MEDIA_EXT)
     sid = _slug(media.stem.removesuffix(".video")).lower()
     chat_path = Path(chat).expanduser() if chat else _find_chat(media)
     return Source(id=sid, video=media if full else None, audio=media, chat=chat_path,
-                  title=info.get("title", ""), url=info.get("webpage_url") or url,
+                  title=info.get("title") or meta.get("title") or sid, url=info.get("webpage_url") or url,
                   uploader=info.get("uploader") or info.get("channel") or "",
                   subs=_pick_subs(media, meta.get("language")))
 
@@ -212,14 +265,19 @@ def fetch_meta(url: str, dest: Path, want_chat: bool = False) -> tuple[dict, Pat
         subtitlesformat="json3/json/best",
         outtmpl=str(dest / "meta.%(ext)s"),
     )
-    with yt_dlp.YoutubeDL(opts) as ydl:  # one instance resolves AND downloads (else YouTube 403)
-        info = ydl.extract_info(url, download=False)
-        if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming"):
-            raise RuntimeError("This stream is still live. Try again when the VOD is up.")
-        lang = info.get("language")
-        if lang:  # creator-uploaded captions in the video's language beat auto ones
-            ydl.params["subtitleslangs"] = [lang] + langs
-        ydl.process_ie_result(info, download=True)
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:  # one instance resolves AND downloads (else YouTube 403)
+            info = ydl.extract_info(url, download=False)
+            if info.get("_type") == "playlist":
+                raise RuntimeError("Please paste the link to a single video rather than a playlist.")
+            if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming"):
+                raise RuntimeError("This stream is still live. Try again when the VOD is up.")
+            lang = info.get("language")
+            if lang:  # creator-uploaded captions in the video's language beat auto ones
+                ydl.params["subtitleslangs"] = [lang] + langs
+            ydl.process_ie_result(info, download=True)
+    except yt_dlp.utils.DownloadError as e:
+        raise _friendly_dl_error(e) from e
     if lang and not lang.startswith("en"):
         fetch_english(url, dest)   # best effort: YouTube rate-limits translated tracks (HTTP 429)
     subs = _pick_subs(dest / "meta.mp4", lang)

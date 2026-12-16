@@ -1,6 +1,6 @@
-# ClipCutter for Android (offline APK)
+# REELIX for Android (offline APK)
 
-The Android app is the same ClipCutter pipeline running on the phone itself: no server, no API key.
+The Android app is the same REELIX pipeline running on the phone itself: no server, no API key.
 Paste a YouTube / Twitch / Kick link (or share it from the YouTube app, or pick a video from the phone).
 The phone downloads the video, finds the best moments, and renders 9:16 clips with a hook, word-by-word
 captions, a title, a caption and hashtags. An optional free AI key (same choices as the desktop app) writes better hooks.

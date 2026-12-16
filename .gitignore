@@ -15,4 +15,6 @@ data/
 packaging/vendor/
 packaging/build/
 ai-settings.json
+cookies.txt
+cookies-settings.json
 .vercel

@@ -22,7 +22,7 @@ STALE_CLIP = 15 * 60
 KEEP_CLIPS = 7 * 86400
 KEEP_SECTIONS = 2 * 86400
 KEEP_ANALYSIS = 30 * 86400
-WATERMARK = "made with ClipCutter"
+WATERMARK = "made with REELIX"
 
 
 def log(msg: str) -> None:

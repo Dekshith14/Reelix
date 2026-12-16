@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ClipCutter setup for macOS and Linux. Safe to run again.
+# REELIX setup for macOS and Linux. Safe to run again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

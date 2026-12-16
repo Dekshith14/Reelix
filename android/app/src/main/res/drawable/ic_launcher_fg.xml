@@ -1,6 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- a 9:16 frame with a play triangle -->
-    <path android:fillColor="#FFE600" android:pathData="M40,26h28a4,4 0 0 1 4,4v48a4,4 0 0 1 -4,4h-28a4,4 0 0 1 -4,-4v-48a4,4 0 0 1 4,-4z" />
-    <path android:fillColor="#0E0E12" android:pathData="M48,44l14,10l-14,10z" />
+    <!-- REELIX 9:16 reel frame with electric violet play prism and cut -->
+    <path android:strokeColor="#F4F5FA" android:strokeWidth="4.5" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M39,25h30a5,5 0 0 1 5,5v48a5,5 0 0 1 -5,5h-30a5,5 0 0 1 -5,-5v-48a5,5 0 0 1 5,-5z" />
+    <path android:fillColor="#7C5CFF" android:pathData="M48,43l16,11l-16,11z" />
+    <path android:strokeColor="#8B6EFF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M29,66l50,-22" />
 </vector>

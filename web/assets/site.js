@@ -1,20 +1,30 @@
-// ClipCutter site: nav, scroll reveals, rotating words, demo tabs, typing terminal, count-ups, captions demo.
+// REELIX site: nav, scroll reveals, rotating words, demo tabs, typing terminal, count-ups, captions demo.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // nav: background after scroll, mobile menu
-  const nav = $(".nav");
+  const nav = $(".nav"), burger = $(".burger");
+  const setOpen = open => {
+    nav?.classList.toggle("open", open);
+    burger?.setAttribute("aria-expanded", open ? "true" : "false");
+  };
   const onScroll = () => nav && nav.classList.toggle("scrolled", scrollY > 10);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  $(".burger")?.addEventListener("click", () => nav.classList.toggle("open"));
-  $$(".menu a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+  burger?.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  $$(".menu a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+  addEventListener("keydown", e => {
+    if (e.key === "Escape" && nav?.classList.contains("open")) {
+      setOpen(false);
+      burger?.focus();
+    }
+  });
 
   // reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0.15, rootMargin: "0px 0px -40px" });
-  $$(".rv, .window").forEach(el => io.observe(el));
+  $$(".rv").forEach(el => io.observe(el));
 
   // rotating headline words
   $$(".rot").forEach(r => {
@@ -94,11 +104,6 @@
     if (calm) return;
     setInterval(() => { ws.forEach(w => w.classList.remove("on")); ws[i].classList.add("on"); i = (i + 1) % ws.length; }, 420);
   });
-
-  // cursor glow on feature cards
-  $$(".feat").forEach(c => c.addEventListener("pointermove", e => {
-    const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
-  }));
 
   // reel sound toggle
   $$(".snd").forEach(b => b.addEventListener("click", () => {
